@@ -24,7 +24,7 @@ def read_upload(name, content):
             raise ValueError("CSV columns must match the observation schema.")
         rows = []
         for line, row in enumerate(records, 2):
-            if len(rows) >= 5000:
+            if len(rows) > 5000:
                 raise ValueError("CSV exceeds 5000 observations.")
             if None in row or any(cell is None for cell in row.values()):
                 raise ValueError(f"CSV line {line} has the wrong number of columns.")

@@ -1,7 +1,7 @@
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, Query, Request
+from fastapi import APIRouter, Depends, Path, Query, Request
 from starlette.concurrency import run_in_threadpool
 
 from src.cache import write_allowed
@@ -10,7 +10,7 @@ from src.enums import Role
 from src.errors import Problem
 from src.principal import current_user, require
 from src.schemas.datasets import DatasetDetail, DatasetInput, DatasetItem
-from src.services import csv_ingest, datasets
+from src.services import csv_ingest, datasets, releases as release_service
 
 
 router = APIRouter(prefix=f"/{RESOURCE}", tags=["Observation batches"])
@@ -56,3 +56,24 @@ async def ingest_csv(
 @router.get("/{dataset_id}", response_model=DatasetDetail)
 def inspect(dataset_id: UUID, _user=Depends(current_user)):
     return datasets.detail(dataset_id)
+
+
+@router.get("/{dataset_id}/releases")
+def list_dataset_releases(
+    dataset_id: UUID,
+    limit: Annotated[int, Query(ge=1, le=200)] = 30,
+    offset: Annotated[int, Query(ge=0)] = 0,
+    _user=Depends(current_user),
+):
+    """List the immutable published versions of one observation batch."""
+    return release_service.list_for_dataset(dataset_id, limit, offset)
+
+
+@router.get("/{dataset_id}/releases/{version}")
+def read_dataset_release(
+    dataset_id: UUID,
+    version: Annotated[int, Path(ge=1)],
+    _user=Depends(current_user),
+):
+    """Read back one exact release version (manifest + every disc row)."""
+    return release_service.read_version(dataset_id, version)

@@ -1,7 +1,7 @@
 from src.database import pool
 from src.enums import RunState, Verdict
 from src.errors import Problem
-from src.models import audit, reviews, runs
+from src.models import audit, releases, reviews, runs
 
 
 def read(run_id):
@@ -28,4 +28,8 @@ def decide(run_id, actor_id, data):
             raise Problem(409, "gate_not_met", "The reported value did not meet the handoff rule.")
         review = reviews.create(conn, run_id, actor_id, data)
         audit.record(conn, actor_id, "review.finalized", run_id, {"verdict": data.verdict.value})
+        if data.verdict == Verdict.APPROVE:
+            version_row = releases.register_for_run(conn, run_id)
+            audit.record(conn, actor_id, "release.published", run_id,
+                         {"dataset_id": str(run["dataset_id"]), "version": version_row["version"]})
         return review

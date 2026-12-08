@@ -36,3 +36,13 @@ def normalize(rows):
     if len(identifiers) != len(rows):
         raise ValueError("Observation IDs must be unique within a batch.")
     return rows
+
+
+def canonical_rows(rows):
+    """Order a batch by its stable, batch-unique disc id.
+
+    Line order on upload is not part of the batch identity, so every downstream
+    step (checksum, fold assignment, published rows) must see this order rather
+    than the order in which the records happened to be transmitted.
+    """
+    return sorted(rows, key=lambda row: row["id"])

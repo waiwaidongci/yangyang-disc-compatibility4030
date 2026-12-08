@@ -26,7 +26,7 @@ def submit_review(run_id: UUID, data: ReviewInput, user=Depends(require(Role.REV
 @router.get("/triage")
 def list_triage(
     run_id: UUID,
-    limit: Annotated[int, Query(ge=1, le=100)] = 30,
+    limit: Annotated[int, Query(ge=1, le=200)] = 100,
     offset: Annotated[int, Query(ge=0)] = 0,
     _user=Depends(current_user),
 ):
@@ -51,7 +51,7 @@ def download(run_id: UUID, _user=Depends(current_user)):
 def workflow_view(
     run_id: UUID,
     mode: Literal["all", "review", "routine"] = "all",
-    limit: Annotated[int, Query(ge=1, le=100)] = 30,
+    limit: Annotated[int, Query(ge=1, le=1000)] = 100,
     offset: Annotated[int, Query(ge=0)] = 0,
     fields: Annotated[str | None, Query(max_length=280)] = None,
     _user=Depends(current_user),
